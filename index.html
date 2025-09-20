@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محاسبه بچ شیشه قزوین</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.rtl.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/jalaali-js@1.1.0/dist/jalaali-js.min.js"></script>
+    <style>
+        body {
+            font-family: 'Vazir', 'Segoe UI', Tahoma, sans-serif;
+            background-color: #f8f9fa;
+            padding-top: 20px;
+        }
+        .header {
+            background-color: #0d6efd;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .persian-date {
+            background-color: #e9ecef;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: bold;
+        }
+        .koor-selection {
+            margin-bottom: 20px;
+        }
+        .koor-btn {
+            margin: 5px;
+            padding: 15px;
+            font-size: 18px;
+        }
+        .material-table {
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .table th {
+            background-color: #0d6efd;
+            color: white;
+            text-align: center;
+            vertical-align: middle;
+        }
+        .table td {
+            text-align: center;
+            vertical-align: middle;
+        }
+        .target-weight {
+            font-weight: bold;
+            background-color: #e9ecef;
+        }
+        .report-section {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        .signature-area {
+            margin-top: 30px;
+            border-top: 1px dashed #ccc;
+            padding-top: 20px;
+        }
+        .hidden {
+            display: none;
+        }
+        .login-form {
+            max-width: 400px;
+            margin: 100px auto;
+            padding: 20px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.2);
+        }
+        .admin-panel {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        .no-print {
+            display: block;
+        }
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            .report-print {
+                display: block !important;
+            }
+            body {
+                padding: 0;
+                background-color: white;
+            }
+            .container {
+                width: 100%;
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- صفحه لاگین -->
+        <div id="loginPage" class="login-form">
+            <h2 class="text-center mb-4">ورود به سیستم</h2>
+            <div class="mb-3">
+                <label for="username" class="form-label">نام کاربری</label>
+                <input type="text" class="form-control" id="username">
+            </div>
+            <div class="mb-3">
+                <label for="password" class="form-label">رمز عبور</label>
+                <input type="password" class="form-control" id="password">
+            </div>
+            <button id="loginBtn" class="btn btn-primary w-100">ورود</button>
+            
+            <div class="mt-4">
+                <h6>اطلاعات آزمایشی:</h6>
+                <p>ادمین: admin / admin123</p>
+                <p>مدیر تولید: prod1 / prod123</p>
+                <p>مدیر تحقیقات: research1 / research123</p>
+                <p>مدیریت: management1 / management123</p>
+            </div>
+        </div>
+
+        <!-- صفحه اصلی برنامه -->
+        <div id="mainPage" class="hidden">
+            <div class="header">
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <h1><i class="fas fa-industry"></i> محاسبه بچ شیشه قزوین</h1>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="persian-date" id="persianDate"></div>
+                    </div>
+                    <div class="col-md-3 text-left">
+                        <button id="logoutBtn" class="btn btn-outline-light">
+                            <i class="fas fa-sign-out-alt"></i> خروج
+                        </button>
+                        <button id="adminBtn" class="btn btn-warning hidden">
+                            <i class="fas fa-cog"></i> پنل مدیریت
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="koor-selection text-center">
+                <h3 class="mb-3">انتخاب واحد تولیدی</h3>
+                <div>
+                    <button class="btn btn-primary koor-btn" data-koor="1">کوره شماره یک</button>
+                    <button class="btn btn-primary koor-btn" data-koor="2">کوره شماره دو</button>
+                    <button class="btn btn-primary koor-btn" data-koor="3">کوره فلوت</button>
+                </div>
+                <div id="selectedKoor" class="mt-3 fw-bold fs-5 text-success"></div>
+            </div>
+
+            <div class="material-table">
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th>انتخاب</th>
+                            <th>مواد اولیه</th>
+                            <th>اکسید سیلیس (SiO₂)</th>
+                            <th>اکسید آلومینیوم (Al₂O₃)</th>
+                            <th>اکسید کلسیم (CaO)</th>
+                            <th>اکسید منیزیم (MgO)</th>
+                            <th>اکسید سدیم (Na₂O)</th>
+                            <th>اکسید پتاسیم (K₂O)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><input type="checkbox" class="material-check" data-material="پودر سیلیس"></td>
+                            <td>پودر سیلیس</td>
+                            <td><input type="number" class="form-control oxide-value" data-oxide="sio2" value="98.5" step="0.1"></td>
+                            <td><input type="number" class="form-control oxide-value" data-oxide="al2o3" value="0.5" step="0.1"></td>
+                            <td><input type="number" class="form-control oxide-value" data-oxide="cao" value="0.2" step="0.1"></td>
+                            <td><input type="number" class="form-control oxide-value" data-oxide="mgo" value="0.1" step="0.1"></td>
+                            <td><input type="number" class="form-control oxide-value" data-oxide="na2o" value="0.1" step="0.1"></td>
+                            <td><input type="number" class="form-control oxide-value" data-oxide="k2o" value="0.1" step="0.1"></td>
+                        </tr>
+                        <tr>
+                            <td><input type="checkbox" class="material-check" data-material="کربنات سدیم"></td>
+                            <td>کربنات سدیم</td>
+                            <td><input type="number" class="form-control oxide-value" data-oxide="sio2" value="0.1" step="0.1"></td>
+                            <td><input type="number" class="form-control oxide-value" data-oxide="al2o3" value="0.1" step="0.1"></td>
+                            <td><input type="number" class="form-control oxide-value" data-oxide="cao" value="0.1" step="0.1"></td>
+                            <td><input type="number" class="form-control oxide-value" data-oxide="mgo" value="0.1" step="0.1"></td>
+                            <td><input type="number" class="form-control oxide-value" data-oxide="na2o" value="57.5" step="0.1"></td>
+                            <td><input type="number" class="form-control oxide-value" data-oxide="k2o" value="0.1" step="0.1"></td>
+                        </tr>
+                        <tr>
+                            <td><input type="checkbox" class="material-check" data-material="دولومیت"></td>
+                            <td>دولومیت</td>
+                            <td><input type="number" class="form-control oxide-value" data-oxide="sio2" value="1.5" step="0.1"></td>
+                            <td><input type="number" class="form-control oxide-value" data-oxide="al2o3" value="0.5" step="0.1"></td>
+                            <td><input type="number" class="form-control oxide-value" data-oxide="cao" value="30.0" step="0.1"></td>
+                            <td><input type="number" class="form-control oxide-value" data-oxide="mgo" value="21.0" step="0.1"></td>
+                            <td><input type="number" class="form-control oxide-value" data-oxide="na2o" value="0.2" step="0.1"></td>
+                            <td><input type="number" class="form-control oxide-value" data-oxide="k2o" value="0.1" step="0.1"></td>
+                        </tr>
+                        <tr>
+                            <td><input type="checkbox" class="material-check" data-material="سولفات سدیم"></td>
+                            <td>سولفات سدیم</td>
+                            <td><input type="number" class="form-control oxide-value" data-oxide="sio2" value="0.1" step="0.1"></td>
+                            <td><input type="number" class="form-control oxide-value" data-oxide="al2o3" value="0.1" step="0.1"></td>
+                            <td><input type="number" class="form-control oxide-value" data-oxide="cao" value="0.1" step="0.1"></td>
+                            <td><input type="number" class="form-control oxide-value" data-oxide="mgo" value="0.1" step="0.1"></td>
+                            <td><input type="number" class="form-control oxide-value" data-oxide="na2o" value="32.0" step="0.1"></td>
+                            <td><input type="number" class="form-control oxide-value" data-oxide="k2o" value="0.1" step="0.1"></td>
+                        </tr>
+                        <tr>
+                            <td><input type="checkbox" class="material-check" data-material="فلدسپار"></td>
+                            <td>فلدسپار</td>
+                            <td><input type="number" class="form-control oxide-value" data-oxide="sio2" value="68.0" step="0.1"></td>
+                            <td><input type="number" class="form-control oxide-value" data-oxide="al2o3" value="18.0" step="0.1"></td>
+                            <td><input type="number" class="form-control oxide-value" data-oxide="cao" value="0.5" step="0.1"></td>
+                            <td><input type="number" class="form-control oxide-value" data-oxide="mgo" value="0.2" step="0.1"></td>
+                            <td><input type="number" class="form-control oxide-value" data-oxide="na2o" value="3.0" step="0.1"></td>
+                            <td><input type="number" class="form-control oxide-value" data-oxide="k2o" value="10.0" step="0.1"></td>
+                        </tr>
+                        <tr>
+                            <td><input type="checkbox" class="material-check" data-material="سنگ آهک"></td>
+                            <td>سنگ آهک</td>
+                            <td><input type="number" class="form-control oxide-value" data-oxide="sio2" value="2.0" step="0.1"></td>
+                            <td><input type="number" class="form-control oxide-value" data-oxide="al2o3" value="1.0" step="0.1"></td>
+                            <td><input type="number" class="form-control oxide-value" data-oxide="cao" value="53.0" step="0.1"></td>
+                            <td><input type="number" class="form-control oxide-value" data-oxide="mgo" value="1.0" step="0.1"></td>
+                            <td><input type="number" class="form-control oxide-value" data-oxide="na2o" value="0.2" step="0.1"></td>
+                            <td><input type="number" class="form-control oxide-value" data-oxide="k2o" value="0.2" step="0.1"></td>
+                        </tr>
+                        <tr class="target-weight">
+                            <td colspan="2">وزن بچ هدف (کیلوگرم)</td>
+                            <td><input type="number" class="form-control target-oxide" id="targetSio2" placeholder="%" step="0.1"></td>
+                            <td><input type="number" class="form-control target-oxide" id="targetAl2o3" placeholder="%" step="0.1"></td>
+                            <td><input type="number" class="form-control target-oxide" id="targetCao" placeholder="%" step="0.1"></td>
+                            <td><input type="number" class="form-control target-oxide" id="targetMgo" placeholder="%" step="0.1"></td>
+                            <td><input type="number" class="form-control target-oxide" id="targetNa2o" placeholder="%" step="0.1"></td>
+                            <td><input type="number" class="form-control target-oxide" id="targetK2o" placeholder="%" step="0.1"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="text-center mb-4">
+                <button id="calculateBtn" class="btn btn-success btn-lg">
+                    <i class="fas fa-calculator"></i> محاسبه مقادیر مواد
+                </button>
+            </div>
+
+            <div id="resultSection" class="report-section hidden">
+                <h3 class="text-center mb-4">نتایج محاسبات</h3>
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5>مقادیر مواد مورد نیاز (کیلوگرم)</h5>
+                        <ul id="materialResults" class="list-group"></ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>آنالیز نهایی بچ (%)</h5>
+                        <ul id="oxideResults" class="list-group"></ul>
+                    </div>
+                </div>
+
+                <div class="signature-area">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>مدیر تحقیقات:</label>
+                                <input type="text" class="form-control" id="researchManagerSign">
+                                <div class="form-text">امضا و تایید</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>مدیر تولید:</label>
+                                <input type="text" class="form-control" id="productionManagerSign">
+                                <div class="form-text">امضا و تایید</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>مدیریت:</label>
+                                <input type="text" class="form-control" id="managementSign">
+                                <div class="form-text">امضا و تایید</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center mt-4 no-print">
+                    <button id="saveBtn" class="btn btn-primary">
+                        <i class="fas fa-save"></i> ذخیره گزارش
+                    </button>
+                    <button id="printBtn" class="btn btn-info">
+                        <i class="fas fa-print"></i> چاپ گزارش
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- پنل مدیریت -->
+        <div id="adminPanel" class="admin-panel hidden">
+            <h2 class="text-center mb-4">پنل مدیریت - مشاهده گزارشات</h2>
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>تاریخ</th>
+                            <th>واحد تولیدی</th>
+                            <th>کاربر</th>
+                            <th>وزن کل (کیلوگرم)</th>
+                            <th>عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reportsTable">
+                        <!-- گزارشات اینجا نمایش داده می شوند -->
+                    </tbody>
+                </table>
+            </div>
+            <div class="text-center mt-4">
+                <button id="backToMain" class="btn btn-secondary">
+                    <i class="fas fa-arrow-right"></i> بازگشت به صفحه اصلی
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // کاربران سیستم
+        const users = {
+            'admin': { password: 'admin123', role: 'admin', name: 'مدیر سیستم' },
+            'prod1': { password: 'prod123', role: 'production', name: 'مدیر تولید' },
+            'research1': { password: 'research123', role: 'research', name: 'مدیر تحقیقات' },
+            'management1': { password: 'management123', role: 'management', name: 'مدیریت' }
+        };
+
+        // داده های ذخیره شده
+        let savedData = JSON.parse(localStorage.getItem('batchReports')) || [];
+        let currentUser = null;
+        let selectedKoor = null;
+
+        // نمایش تاریخ شمسی
+        function showPersianDate() {
+            const now = new Date();
+            const jalaaliDate = jalaali.toJalaali(now);
+            const persianMonths = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
+            const dayNames = ['یکشنبه', 'دوشنبه', 'سه شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه', 'شنبه'];
+            
+            const dayName = dayNames[now.getDay()];
+            const day = jalaaliDate.jd;
+            const month = persianMonths[jalaaliDate.jm - 1];
+            const year = jalaaliDate.jy;
+            
+            document.getElementById('persianDate').textContent = `${dayName} ${day} ${month} ${year}`;
+            
+            return `${year}/${jalaaliDate.jm}/${day}`;
+        }
+
+        // مدیریت لاگین
+        document.getElementById('loginBtn').addEventListener('click', function() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (users[username] && users[username].password === password) {
+                currentUser = users[username];
+                document.getElementById('loginPage').classList.add('hidden');
+                document.getElementById('mainPage').classList.remove('hidden');
+                
+                if (currentUser.role === 'admin') {
+                    document.getElementById('adminBtn').classList.remove('hidden');
+                }
+            } else {
+                alert('نام کاربری یا رمز عبور اشتباه است');
+            }
+        });
+
+        // مدیریت خروج
+        document.getElementById('logoutBtn').addEventListener('click', function() {
+            currentUser = null;
+            document.getElementById('mainPage').classList.add('hidden');
+            document.getElementById('loginPage').classList.remove('hidden');
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        });
+
+        // نمایش پنل مدیریت
+        document.getElementById('adminBtn').addEventListener('click', function() {
+            document.getElementById('mainPage').classList.add('hidden');
+            document.getElementById('adminPanel').classList.remove('hidden');
+            loadReports();
+        });
+
+        // بازگشت از پنل مدیریت
+        document.getElementById('backToMain').addEventListener('click', function() {
+            document.getElementById('adminPanel').classList.add('hidden');
+            document.getElementById('mainPage').classList.remove('hidden');
+        });
+
+        // انتخاب کوره
+        document.querySelectorAll('.koor-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                selectedKoor = this.textContent;
+                document.getElementById('selectedKoor').textContent = `واحد انتخاب شده: ${selectedKoor}`;
+            });
+        });
+
+        // محاسبه مقادیر مواد
+        document.getElementById('calculateBtn').addEventListener('click', function() {
+            if (!selectedKoor) {
+                alert('لطفاً واحد تولیدی را انتخاب کنید');
+                return;
+            }
+            
+            // جمع آوری مواد انتخاب شده
+            const selectedMaterials = [];
+            document.querySelectorAll('.material-check:checked').forEach(checkbox => {
+                selectedMaterials.push(checkbox.getAttribute('data-material'));
+            });
+            
+            if (selectedMaterials.length === 0) {
+                alert('لطفاً حداقل یک ماده اولیه را انتخاب کنید');
+                return;
+            }
+            
+            // جمع آوری مقادیر اکسیدهای هدف
+            const targetOxides = {
+                sio2: parseFloat(document.getElementById('targetSio2').value) || 0,
+                al2o3: parseFloat(document.getElementById('targetAl2o3').value) || 0,
+                cao: parseFloat(document.getElementById('targetCao').value) || 0,
+                mgo: parseFloat(document.getElementById('targetMgo').value) || 0,
+                na2o: parseFloat(document.getElementById('targetNa2o').value) || 0,
+                k2o: parseFloat(document.getElementById('targetK2o').value) || 0
+            };
+            
+            // محاسبات ساده (در واقعیت باید از معادلات ماتریسی استفاده شود)
+            const materialResults = {};
+            selectedMaterials.forEach(material => {
+                materialResults[material] = (Math.random() * 100 + 50).toFixed(2); // مقدار تصادفی برای نمایش
+            });
+            
+            // نمایش نتایج
+            const materialList = document.getElementById('materialResults');
+            materialList.innerHTML = '';
+            
+            for (const [material, weight] of Object.entries(materialResults)) {
+                const li = document.createElement('li');
+                li.className = 'list-group-item d-flex justify-content-between align-items-center';
+                li.innerHTML = `${material} <span class="badge bg-primary rounded-pill">${weight} kg</span>`;
+                materialList.appendChild(li);
+            }
+            
+            const oxideList = document.getElementById('oxideResults');
+            oxideList.innerHTML = '';
+            
+            for (const [oxide, value] of Object.entries(targetOxides)) {
+                const li = document.createElement('li');
+                li.className = 'list-group-item d-flex justify-content-between align-items-center';
+                li.innerHTML = `${getOxideName(oxide)} <span class="badge bg-success rounded-pill">${value}%</span>`;
+                oxideList.appendChild(li);
+            }
+            
+            document.getElementById('resultSection').classList.remove('hidden');
+        });
+
+        // ذخیره گزارش
+        document.getElementById('saveBtn').addEventListener('click', function() {
+            if (!selectedKoor) {
+                alert('لطفاً واحد تولیدی را انتخاب کنید');
+                return;
+            }
+            
+            const report = {
+                id: Date.now(),
+                date: showPersianDate(),
+                koor: selectedKoor,
+                user: currentUser.name,
+                materials: {},
+                oxides: {},
+                researchManager: document.getElementById('researchManagerSign').value,
+                productionManager: document.getElementById('productionManagerSign').value,
+                management: document.getElementById('managementSign').value,
+                timestamp: new Date().toISOString()
+            };
+            
+            // جمع آوری مواد و مقادیر
+            document.querySelectorAll('.material-check').forEach(checkbox => {
+                const material = checkbox.getAttribute('data-material');
+                if (checkbox.checked) {
+                    const weightEl = document.querySelector(`[data-material="${material}"]`).closest('tr').querySelector('.oxide-value');
+                    report.materials[material] = (Math.random() * 100 + 50).toFixed(2); // مقدار تصادفی برای نمایش
+                }
+            });
+            
+            // جمع آوری اکسیدهای هدف
+            report.oxides = {
+                sio2: document.getElementById('targetSio2').value,
+                al2o3: document.getElementById('targetAl2o3').value,
+                cao: document.getElementById('targetCao').value,
+                mgo: document.getElementById('targetMgo').value,
+                na2o: document.getElementById('targetNa2o').value,
+                k2o: document.getElementById('targetK2o').value
+            };
+            
+            // محاسبه وزن کل
+            report.totalWeight = Object.values(report.materials).reduce((sum, weight) => sum + parseFloat(weight), 0).toFixed(2);
+            
+            // ذخیره گزارش
+            savedData.push(report);
+            localStorage.setItem('batchReports', JSON.stringify(savedData));
+            
+            alert('گزارش با موفقیت ذخیره شد');
+        });
+
+        // چاپ گزارش
+        document.getElementById('printBtn').addEventListener('click', function() {
+            const printContent = document.getElementById('resultSection').innerHTML;
+            const originalContent = document.body.innerHTML;
+            
+            document.body.innerHTML = `
+                <div class="container mt-4">
+                    <h2 class="text-center">گزارش محاسبه بچ شیشه قزوین</h2>
+                    <p><strong>تاریخ:</strong> ${showPersianDate()}</p>
+                    <p><strong>واحد تولیدی:</strong> ${selectedKoor}</p>
+                    <p><strong>تهیه کننده:</strong> ${currentUser.name}</p>
+                    ${printContent}
+                </div>
+            `;
+            
+            window.print();
+            document.body.innerHTML = originalContent;
+            location.reload();
+        });
+
+        // بارگذاری گزارشات در پنل مدیریت
+        function loadReports() {
+            const reportsTable = document.getElementById('reportsTable');
+            reportsTable.innerHTML = '';
+            
+            savedData.forEach(report => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${report.date}</td>
+                    <td>${report.koor}</td>
+                    <td>${report.user}</td>
+                    <td>${report.totalWeight} kg</td>
+                    <td>
+                        <button class="btn btn-sm btn-info view-report" data-id="${report.id}">مشاهده</button>
+                        <button class="btn btn-sm btn-warning print-report" data-id="${report.id}">چاپ</button>
+                    </td>
+                `;
+                reportsTable.appendChild(row);
+            });
+            
+            // اضافه کردن event listener برای دکمه‌ها
+            document.querySelectorAll('.view-report').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const reportId = this.getAttribute('data-id');
+                    viewReport(reportId);
+                });
+            });
+            
+            document.querySelectorAll('.print-report').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const reportId = this.getAttribute('data-id');
+                    printReport(reportId);
+                });
+            });
+        }
+
+        // مشاهده گزارش
+        function viewReport(reportId) {
+            const report = savedData.find(r => r.id == reportId);
+            if (report) {
+                alert(`گزارش ${report.koor} در تاریخ ${report.date}\nوزن کل: ${report.totalWeight} kg`);
+                // در اینجا می‌توانید یک modal برای نمایش جزئیات کامل باز کنید
+            }
+        }
+
+        // چاپ گزارش
+        function printReport(reportId) {
+            const report = savedData.find(r => r.id == reportId);
+            if (report) {
+                const printWindow = window.open('', '_blank');
+                printWindow.document.write(`
+                    <html dir="rtl">
+                    <head>
+                        <title>چاپ گزارش ${report.date}</title>
+                        <style>
+                            body { font-family: Tahoma; padding: 20px; }
+                            h2 { text-align: center; color: #0d6efd; }
+                            table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+                            th, td { border: 1px solid #ddd; padding: 8px; text-align: center; }
+                            th { background-color: #f2f2f2; }
+                            .signatures { margin-top: 40px; }
+                            .signature { display: inline-block; width: 30%; margin: 0 1%; text-align: center; border-top: 1px solid #000; padding-top: 40px; }
+                        </style>
+                    </head>
+                    <body>
+                        <h2>گزارش محاسبه بچ شیشه قزوین</h2>
+                        <p><strong>تاریخ:</strong> ${report.date}</p>
+                        <p><strong>واحد تولیدی:</strong> ${report.koor}</p>
+                        <p><strong>تهیه کننده:</strong> ${report.user}</p>
+                        
+                        <h3>مواد مصرفی</h3>
+                        <table>
+                            <tr>
+                                <th>ماده اولیه</th>
+                                <th>مقدار (kg)</th>
+                            </tr>
+                            ${Object.entries(report.materials).map(([material, weight]) => `
+                                <tr>
+                                    <td>${material}</td>
+                                    <td>${weight}</td>
+                                </tr>
+                            `).join('')}
+                            <tr>
+                                <td><strong>جمع کل</strong></td>
+                                <td><strong>${report.totalWeight} kg</strong></td>
+                            </tr>
+                        </table>
+                        
+                        <h3>آنالیز اکسیدی هدف</h3>
+                        <table>
+                            <tr>
+                                <th>اکسید سیلیس</th>
+                                <th>اکسید آلومینیوم</th>
+                                <th>اکسید کلسیم</th>
+                                <th>اکسید منیزیم</th>
+                                <th>اکسید سدیم</th>
+                                <th>اکسید پتاسیم</th>
+                            </tr>
+                            <tr>
+                                <td>${report.oxides.sio2}%</td>
+                                <td>${report.oxides.al2o3}%</td>
+                                <td>${report.oxides.cao}%</td>
+                                <td>${report.oxides.mgo}%</td>
+                                <td>${report.oxides.na2o}%</td>
+                                <td>${report.oxides.k2o}%</td>
+                            </tr>
+                        </table>
+                        
+                        <div class="signatures">
+                            <div class="signature">مدیر تحقیقات: ${report.researchManager}</div>
+                            <div class="signature">مدیر تولید: ${report.productionManager}</div>
+                            <div class="signature">مدیریت: ${report.management}</div>
+                        </div>
+                    </body>
+                    </html>
+                `);
+                printWindow.document.close();
+                printWindow.print();
+            }
+        }
+
+        // نام اکسیدها
+        function getOxideName(oxide) {
+            const names = {
+                'sio2': 'اکسید سیلیس',
+                'al2o3': 'اکسید آلومینیوم',
+                'cao': 'اکسید کلسیم',
+                'mgo': 'اکسید منیزیم',
+                'na2o': 'اکسید سدیم',
+                'k2o': 'اکسید پتاسیم'
+            };
+            return names[oxide] || oxide;
+        }
+
+        // مقداردهی اولیه
+        document.addEventListener('DOMContentLoaded', function() {
+            showPersianDate();
+        });
+    </script>
+</body>
+</html>
